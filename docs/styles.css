@@ -466,6 +466,8 @@ body.dark .browse-empty { border-color: var(--line); }
   color: var(--muted); font-size: 14px; line-height: 1.5;
 }
 .honest a { color: var(--teal); font-weight: 650; text-decoration: none; }
+.quiet { margin: 0 0 10px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.quiet a { color: var(--teal); font-weight: 650; text-decoration: none; }
 .cat-chip[aria-current="true"], .cat-chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
 .featured { margin-bottom: 8px; min-width: 0; max-width: 100%; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }

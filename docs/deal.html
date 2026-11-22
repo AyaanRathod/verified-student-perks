@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Deal · PerkCheck</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="styles.css?v=32">
 </head>
 <body>
   <header class="nav">
@@ -19,7 +19,7 @@
   <main class="wrap page" id="deal"></main>
   <footer>PerkCheck does not store your email.</footer>
   <script src="deals.js?v=14"></script>
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
   <script>
     var params = new URLSearchParams(location.search);
     var id = params.get("id");
@@ -36,6 +36,11 @@
       var issue = "https://github.com/AyaanRathod/verified-student-perks/issues/new?title=" + encodeURIComponent("Broken: " + deal.id);
       var visit = getVisit();
       var pageCountry = country || visit.country || "";
+      var statusCountry = pageCountry || "CA";
+      var verifyLabel = verifyNames[deal.verification] || "Other";
+      var browseHint = pageCountry
+        ? ""
+        : '<p class="quiet">Showing Canada fit for browse. <a href="index.html">Check your school email</a> for your list.</p>';
       box.innerHTML =
         '<p><a class="back" href="' + perksHref() + '">Back to perks</a></p>' +
         '<article class="deal">' +
@@ -43,17 +48,19 @@
           '<div class="brand">' + escapeHtml(deal.brand) + "</div>" +
           "<h1>" + escapeHtml(deal.title) + "</h1>" +
           aboutHtml(deal) +
-          '<div class="row">' + countryBadges(deal) + priceBadge(deal) + "</div>" +
-          '<div class="row"><span class="badge chip">Checked ' + formatDate(deal.last_verified) + "</span></div>" +
-          (pageCountry ? '<p class="status">' + cardStatusHtml(deal, pageCountry) + "</p>" : "") +
+          '<div class="row">' + countryBadges(deal) + priceBadge(deal) +
+            '<span class="badge chip">' + escapeHtml(verifyLabel) + "</span>" +
+            '<span class="badge chip">Checked ' + formatDate(deal.last_verified) + "</span></div>" +
+          '<p class="status">' + cardStatusHtml(deal, statusCountry) + "</p>" +
+          browseHint +
           "<p>" + escapeHtml(deal.email_rules || "") + "</p>" +
           (excluded ? "<p>" + excluded + "</p>" : "") +
           "<h2>How to claim</h2><ol class=\"steps\">" +
             (deal.how_to_claim || []).map(function (step) { return "<li>" + escapeHtml(step) + "</li>"; }).join("") +
           "</ol>" +
           '<p class="note">' + escapeHtml(deal.source_note || "") + "</p>" +
-          '<div class="foot"><a class="btn" href="' + deal.official_url + '">Official page</a>' +
-          (deal.affiliate_url ? '<a class="btn" href="' + deal.affiliate_url + '">Paid link</a><span class="paid">Paid link</span>' : "") +
+          '<div class="foot"><a class="btn" href="' + deal.official_url + '" target="_blank" rel="noopener">Official page</a>' +
+          (deal.affiliate_url ? '<a class="btn" href="' + deal.affiliate_url + '" target="_blank" rel="noopener">Paid link</a><span class="paid">Paid link</span>' : "") +
           '<a href="' + issue + '">Report a broken deal</a></div>' +
         "</article>";
       paintColoredLogos(box);

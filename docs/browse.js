@@ -248,7 +248,11 @@ function browseCardHtml(deal, options) {
     ? '<span class="browse-about">' + browseEsc(aboutText) + "</span>"
     : "";
   // Logo slot is separate so paintColoredLogos does not wipe the NEW badge.
-  return '<a class="browse-card" href="deal.html?id=' + encodeURIComponent(deal.id) + '">' +
+  var visitCountry = (typeof getVisit === "function" && getVisit().country) || "";
+  var cardLink = (typeof dealHref === "function")
+    ? dealHref(deal.id, visitCountry)
+    : ("deal.html?id=" + encodeURIComponent(deal.id));
+  return '<a class="browse-card" href="' + cardLink + '">' +
     '<div class="browse-banner" style="background:' + background + '">' +
       '<div class="browse-logo-slot"' + browseLogoAttrs(deal) + ">" + browseLetterHtml(deal) + "</div>" +
       fresh +
@@ -279,7 +283,11 @@ function browseFeatHtml(deal) {
   var background = safeBrowseHex(deal.banner_color) || "#334155";
   var light = isLightHex(background);
   // Light brand colours only tint the logo rail. Copy stays dark so featured always reads as premium.
-  return '<a class="browse-feat' + (light ? " is-light" : "") + '" href="deal.html?id=' + encodeURIComponent(deal.id) + '"' +
+  var visitCountry = (typeof getVisit === "function" && getVisit().country) || "";
+  var featLink = (typeof dealHref === "function")
+    ? dealHref(deal.id, visitCountry)
+    : ("deal.html?id=" + encodeURIComponent(deal.id));
+  return '<a class="browse-feat' + (light ? " is-light" : "") + '" href="' + featLink + '"' +
     (light ? "" : ' style="background:' + background + '"') + ">" +
     '<div class="browse-feat-logo" style="background:' + background + '"><div class="browse-logo-slot"' + browseLogoAttrs(deal) + ">" + browseLetterHtml(deal) + "</div></div>" +
     '<div class="browse-feat-copy">' +

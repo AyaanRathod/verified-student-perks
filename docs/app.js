@@ -289,11 +289,9 @@ function dealHref(id, country) {
 }
 
 function cardHref(deal, options) {
-  if (options.blocked) {
-    var item = (deal.not_available_in || []).filter(function (entry) { return entry.country === options.country; })[0];
-    if (item && typeof item.source === "string" && item.source.indexOf("https://") === 0) return item.source;
-  }
-  return dealHref(deal.id, options.country);
+  // Always open PerkCheck's deal page. Exclusion links live on that page so
+  // blocked cards keep source notes, claim steps, and a report link.
+  return dealHref(deal.id, options && options.country);
 }
 
 function eligibilityHtml(deal, options) {
