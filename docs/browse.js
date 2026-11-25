@@ -249,7 +249,7 @@ function browseGoBtn(deal, className) {
   var url = browseOfficialHref(deal);
   if (!url) return "";
   return '<a class="' + className + '" href="' + browseEsc(url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' +
-    "Open site</a>";
+    "Site →</a>";
 }
 
 function browseCardHtml(deal, options) {
@@ -278,7 +278,7 @@ function browseCardHtml(deal, options) {
         '<div class="browse-foot">' + browsePillsHtml(deal) + "</div>" +
       "</div>" +
     "</a>" +
-    browseGoBtn(deal, "browse-go") +
+    '<div class="browse-card-bar">' + browseGoBtn(deal, "browse-go") + "</div>" +
   "</article>";
 }
 
@@ -315,7 +315,7 @@ function browseFeatHtml(deal) {
         '<div class="browse-foot">' + browsePillsHtml(deal) + "</div>" +
       "</div>" +
     "</a>" +
-    browseGoBtn(deal, "browse-go browse-go-feat") +
+    '<div class="browse-card-bar browse-card-bar-feat">' + browseGoBtn(deal, "browse-go browse-go-feat") + "</div>" +
   "</article>";
 }
 

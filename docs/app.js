@@ -332,7 +332,7 @@ function renderCards(target, deals, options) {
         : chips + eligibilityHtml(deal, options) + '<p class="checked">' + checkedText(deal.last_verified) + "</p>";
     var official = String(deal.official_url || "").trim();
     var goBtn = (official.indexOf("https://") === 0 || official.indexOf("http://") === 0)
-      ? '<a class="card-go" href="' + escapeHtml(official) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open site</a>'
+      ? '<div class="card-bar"><a class="card-go" href="' + escapeHtml(official) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Site →</a></div>'
       : "";
     return '<article class="card' + (options.blocked ? " is-blocked" : "") + (options.featured ? " is-featured" : "") + (options.compact ? " is-compact" : "") + '">' +
       '<a class="card-main" href="' + escapeHtml(href) + '">' +
