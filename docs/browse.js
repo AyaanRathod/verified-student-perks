@@ -239,6 +239,19 @@ function browsePillsHtml(deal) {
   return html;
 }
 
+function browseOfficialHref(deal) {
+  var url = String((deal && deal.official_url) || "").trim();
+  if (url.indexOf("https://") !== 0 && url.indexOf("http://") !== 0) return "";
+  return url;
+}
+
+function browseGoBtn(deal, className) {
+  var url = browseOfficialHref(deal);
+  if (!url) return "";
+  return '<a class="' + className + '" href="' + browseEsc(url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' +
+    "Open site</a>";
+}
+
 function browseCardHtml(deal, options) {
   options = options || {};
   var background = safeBrowseHex(deal.banner_color) || "#F1F5F9";
@@ -252,17 +265,21 @@ function browseCardHtml(deal, options) {
   var cardLink = (typeof dealHref === "function")
     ? dealHref(deal.id, visitCountry)
     : ("deal.html?id=" + encodeURIComponent(deal.id));
-  return '<a class="browse-card" href="' + cardLink + '">' +
-    '<div class="browse-banner" style="background:' + background + '">' +
-      '<div class="browse-logo-slot"' + browseLogoAttrs(deal) + ">" + browseLetterHtml(deal) + "</div>" +
-      fresh +
-    "</div>" +
-    '<div class="browse-body">' +
-      '<span class="browse-brand">' + browseEsc(deal.brand) + "</span>" +
-      '<span class="browse-title">' + browseEsc(deal.title) + "</span>" +
-      about +
-      '<div class="browse-foot">' + browsePillsHtml(deal) + "</div>" +
-    "</div></a>";
+  return '<article class="browse-card">' +
+    '<a class="browse-card-main" href="' + cardLink + '">' +
+      '<div class="browse-banner" style="background:' + background + '">' +
+        '<div class="browse-logo-slot"' + browseLogoAttrs(deal) + ">" + browseLetterHtml(deal) + "</div>" +
+        fresh +
+      "</div>" +
+      '<div class="browse-body">' +
+        '<span class="browse-brand">' + browseEsc(deal.brand) + "</span>" +
+        '<span class="browse-title">' + browseEsc(deal.title) + "</span>" +
+        about +
+        '<div class="browse-foot">' + browsePillsHtml(deal) + "</div>" +
+      "</div>" +
+    "</a>" +
+    browseGoBtn(deal, "browse-go") +
+  "</article>";
 }
 
 function isLightHex(hex) {
@@ -287,15 +304,19 @@ function browseFeatHtml(deal) {
   var featLink = (typeof dealHref === "function")
     ? dealHref(deal.id, visitCountry)
     : ("deal.html?id=" + encodeURIComponent(deal.id));
-  return '<a class="browse-feat' + (light ? " is-light" : "") + '" href="' + featLink + '"' +
+  return '<article class="browse-feat' + (light ? " is-light" : "") + '"' +
     (light ? "" : ' style="background:' + background + '"') + ">" +
-    '<div class="browse-feat-logo" style="background:' + background + '"><div class="browse-logo-slot"' + browseLogoAttrs(deal) + ">" + browseLetterHtml(deal) + "</div></div>" +
-    '<div class="browse-feat-copy">' +
-      '<span class="browse-feat-k">Featured · ' + browseEsc(deal.brand) + "</span>" +
-      '<span class="browse-feat-t">' + browseEsc(shortTitle) + "</span>" +
-      '<span class="browse-feat-a">' + browseEsc(deal.about || "") + "</span>" +
-      '<div class="browse-foot">' + browsePillsHtml(deal) + "</div>" +
-    "</div></a>";
+    '<a class="browse-feat-main" href="' + featLink + '">' +
+      '<div class="browse-feat-logo" style="background:' + background + '"><div class="browse-logo-slot"' + browseLogoAttrs(deal) + ">" + browseLetterHtml(deal) + "</div></div>" +
+      '<div class="browse-feat-copy">' +
+        '<span class="browse-feat-k">Featured · ' + browseEsc(deal.brand) + "</span>" +
+        '<span class="browse-feat-t">' + browseEsc(shortTitle) + "</span>" +
+        '<span class="browse-feat-a">' + browseEsc(deal.about || "") + "</span>" +
+        '<div class="browse-foot">' + browsePillsHtml(deal) + "</div>" +
+      "</div>" +
+    "</a>" +
+    browseGoBtn(deal, "browse-go browse-go-feat") +
+  "</article>";
 }
 
 if (typeof module !== "undefined") {

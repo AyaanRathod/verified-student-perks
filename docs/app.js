@@ -330,19 +330,26 @@ function renderCards(target, deals, options) {
       : options.compact
         ? '<p class="quiet">' + escapeHtml(priceLine(deal)) + " · " + stamp + "</p>"
         : chips + eligibilityHtml(deal, options) + '<p class="checked">' + checkedText(deal.last_verified) + "</p>";
-    return '<a class="card' + (options.blocked ? " is-blocked" : "") + (options.featured ? " is-featured" : "") + (options.compact ? " is-compact" : "") + '" href="' + escapeHtml(href) + '">' +
-      bannerHtml(deal, options) +
-      '<div class="card-top">' +
-        logoTile(deal, options) +
-        '<div class="card-copy">' +
-          '<div class="brand-line"><span class="brand">' + escapeHtml(deal.brand) + "</span>" + price + paid + "</div>" +
-          "<h3>" + escapeHtml(deal.title) + "</h3>" +
-          aboutHtml(deal) +
-          '<div class="card-body">' + body + "</div>" +
+    var official = String(deal.official_url || "").trim();
+    var goBtn = (official.indexOf("https://") === 0 || official.indexOf("http://") === 0)
+      ? '<a class="card-go" href="' + escapeHtml(official) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open site</a>'
+      : "";
+    return '<article class="card' + (options.blocked ? " is-blocked" : "") + (options.featured ? " is-featured" : "") + (options.compact ? " is-compact" : "") + '">' +
+      '<a class="card-main" href="' + escapeHtml(href) + '">' +
+        bannerHtml(deal, options) +
+        '<div class="card-top">' +
+          logoTile(deal, options) +
+          '<div class="card-copy">' +
+            '<div class="brand-line"><span class="brand">' + escapeHtml(deal.brand) + "</span>" + price + paid + "</div>" +
+            "<h3>" + escapeHtml(deal.title) + "</h3>" +
+            aboutHtml(deal) +
+            '<div class="card-body">' + body + "</div>" +
+          "</div>" +
+          '<span class="chevron" aria-hidden="true">›</span>' +
         "</div>" +
-        '<span class="chevron" aria-hidden="true">›</span>' +
-      "</div>" +
-    "</a>";
+      "</a>" +
+      goBtn +
+    "</article>";
   }).join("");
   hydrateLogoImages(target);
   paintColoredLogos(target);
