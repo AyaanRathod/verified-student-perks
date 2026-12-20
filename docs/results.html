@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your perks · PerkCheck</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=38">
+  <link rel="stylesheet" href="styles.css?v=41">
 </head>
 <body>
   <header class="nav">
@@ -112,14 +112,32 @@
       if (wideFilters.matches) filterPanel.open = true;
     });
 
+    var packOnly = false;
     document.querySelector("aside").addEventListener("change", draw);
     document.getElementById("cat-bar").addEventListener("click", function (event) {
       var button = event.target.closest(".cat-chip");
       if (!button) return;
-      var target = document.getElementById(button.getAttribute("data-target"));
+      var id = button.getAttribute("data-target");
+      if (id === "filters") {
+        filterPanel.open = true;
+        markChip(id);
+        filterPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      // Pack is a filter, so the same deal is not listed again under its home category.
+      if (id === "cat-github-pack") {
+        packOnly = true;
+        draw();
+        document.getElementById("fits").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (packOnly) {
+        packOnly = false;
+        draw();
+      }
+      var target = document.getElementById(id);
       if (!target) return;
-      markChip(button.getAttribute("data-target"));
-      if (target === filterPanel) target.open = true;
+      markChip(id);
       target.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
@@ -165,11 +183,18 @@
       });
     }
 
+    function homeCategory(deal) {
+      if (deal.category === "github-pack") return "coding";
+      return deal.category;
+    }
+
     function renderCatBar(fits) {
       // fits.length is one count per deal. A deal in two sections is not counted twice.
       var buttons = ['<button type="button" class="cat-chip" data-target="catalog" aria-current="true">All ' + fits.length + "</button>"];
       Object.keys(CATEGORY_LABELS).forEach(function (key) {
-        var count = fits.filter(function (deal) { return inCategory(deal, key); }).length;
+        var count = key === "github-pack"
+          ? fits.filter(function (deal) { return inCategory(deal, "github-pack"); }).length
+          : fits.filter(function (deal) { return deal.featured !== true && homeCategory(deal) === key; }).length;
         if (!count) return;
         buttons.push('<button type="button" class="cat-chip" data-target="cat-' + key + '">' + escapeHtml(CATEGORY_LABELS[key]) + "</button>");
       });
@@ -254,10 +279,12 @@
         else if (availability === "eligible" && passesFilters(deal)) fits.push(deal);
       });
       blocked = blocked.filter(function (deal) { return passesFilters(deal); });
-      document.getElementById("count").textContent = fits.length + (fits.length === 1 ? " perk for this email" : " perks for this email");
+      var shown = packOnly ? fits.filter(function (deal) { return inCategory(deal, "github-pack"); }) : fits;
+      document.getElementById("count").textContent = shown.length + (shown.length === 1 ? " perk for this email" : " perks for this email");
       renderCatBar(fits);
+      if (packOnly) markChip("cat-github-pack");
 
-      var featured = fits.filter(function (deal) { return deal.featured === true; }).sort(function (a, b) {
+      var featured = packOnly ? [] : fits.filter(function (deal) { return deal.featured === true; }).sort(function (a, b) {
         return (a.featured_rank || 1000) - (b.featured_rank || 1000);
       });
       var cardOptions = { country: country, schoolName: schoolName, blocked: false };
@@ -271,18 +298,26 @@
         updateSwipeHint();
       }
 
-      if (!fits.length) fitsBox.innerHTML = '<p class="empty">No checked deal matches these filters.</p>';
-      else {
+      if (!shown.length) fitsBox.innerHTML = '<p class="empty">No checked deal matches these filters.</p>';
+      else if (packOnly) {
+        fitsBox.innerHTML = '<section class="cat-section" id="cat-github-pack"><h2>GitHub Pack · ' + shown.length + '</h2><div class="grid"></div></section>';
+        renderCards(fitsBox.querySelector(".grid"), shown, cardOptions);
+      } else {
+        // Each deal appears once: featured in the top row, everything else in its home category.
+        var listed = fits.filter(function (deal) { return deal.featured !== true; });
+        function listedIn(deal, key) {
+          return key !== "github-pack" && deal.featured !== true && homeCategory(deal) === key;
+        }
         fitsBox.innerHTML = Object.keys(CATEGORY_LABELS).filter(function (key) {
-          return fits.some(function (deal) { return inCategory(deal, key); });
+          return listed.some(function (deal) { return listedIn(deal, key); });
         }).map(function (key) {
-          var count = fits.filter(function (deal) { return inCategory(deal, key); }).length;
+          var count = listed.filter(function (deal) { return listedIn(deal, key); }).length;
           return '<section class="cat-section" id="cat-' + key + '"><h2>' + escapeHtml(CATEGORY_LABELS[key]) + " · " + count + '</h2><div class="grid"></div></section>';
         }).join("");
         Object.keys(CATEGORY_LABELS).forEach(function (key) {
           var section = document.getElementById("cat-" + key);
           if (!section) return;
-          renderCards(section.querySelector(".grid"), fits.filter(function (deal) { return inCategory(deal, key); }), cardOptions);
+          renderCards(section.querySelector(".grid"), listed.filter(function (deal) { return listedIn(deal, key); }), cardOptions);
         });
       }
       watchSections();

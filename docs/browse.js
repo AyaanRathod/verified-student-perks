@@ -201,7 +201,7 @@ function browsePriceText(deal) {
     return text.length <= 12 ? text : "Discount";
   }
   if (deal.free_months) return "Free · " + deal.free_months + " mo";
-  return "Free while student";
+  return "Free";
 }
 
 function browseEsc(value) {
@@ -312,7 +312,6 @@ function isLightHex(hex) {
 }
 
 function browseFeatHtml(deal) {
-  var shortTitle = String(deal.title || "").split(",")[0];
   var background = safeBrowseHex(deal.banner_color) || "#334155";
   var light = isLightHex(background);
   // Light brand colours only tint the logo rail. Copy stays dark so featured always reads as premium.
@@ -326,7 +325,7 @@ function browseFeatHtml(deal) {
       '<div class="browse-feat-logo" style="background:' + background + '"><div class="browse-logo-slot"' + browseLogoAttrs(deal) + ">" + browseLetterHtml(deal) + "</div></div>" +
       '<div class="browse-feat-copy">' +
         '<span class="browse-feat-k">Featured · ' + browseEsc(deal.brand) + "</span>" +
-        '<span class="browse-feat-t">' + browseEsc(shortTitle) + "</span>" +
+        '<span class="browse-feat-t">' + browseEsc(deal.title || "") + "</span>" +
         '<span class="browse-feat-a">' + browseEsc(deal.about || "") + "</span>" +
       "</div>" +
     "</a>" +
