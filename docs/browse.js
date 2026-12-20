@@ -294,7 +294,7 @@ function browseCardHtml(deal, options) {
         about +
       "</div>" +
     "</a>" +
-    '<div class="browse-foot">' + browsePillsHtml(deal) + browseGoBtn(deal, "browse-go") + "</div>" +
+    '<div class="browse-foot"><div class="browse-pills">' + browsePillsHtml(deal) + "</div>" + browseGoBtn(deal, "browse-go") + "</div>" +
   "</article>";
 }
 
@@ -330,7 +330,7 @@ function browseFeatHtml(deal) {
         '<span class="browse-feat-a">' + browseEsc(deal.about || "") + "</span>" +
       "</div>" +
     "</a>" +
-    '<div class="browse-foot">' + browsePillsHtml(deal) + browseGoBtn(deal, "browse-go browse-go-feat") + "</div>" +
+    '<div class="browse-foot"><div class="browse-pills">' + browsePillsHtml(deal) + "</div>" + browseGoBtn(deal, "browse-go browse-go-feat") + "</div>" +
   "</article>";
 }
 
