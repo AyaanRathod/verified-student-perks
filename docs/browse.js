@@ -547,8 +547,17 @@ if (typeof document !== "undefined") {
       if (!arrow) return;
       var row = arrow.parentNode.querySelector(".browse-row");
       if (!row) return;
-      var delta = (arrow.classList.contains("next") ? 1 : -1) * row.clientWidth * 0.9;
-      row.scrollBy({ left: delta, behavior: reduceMotion ? "auto" : "smooth" });
+      var card = row.querySelector(".browse-card");
+      if (!card) return;
+      var gap = parseFloat(getComputedStyle(row).columnGap) || 14;
+      var step = card.offsetWidth + gap;
+      var visible = Math.max(1, Math.round((row.clientWidth + gap) / step));
+      var dir = arrow.classList.contains("next") ? 1 : -1;
+      var max = Math.max(0, row.scrollWidth - row.clientWidth);
+      var target = row.scrollLeft + dir * visible * step;
+      if (target > max - 2) target = max;
+      if (target < 2) target = 0;
+      row.scrollTo({ left: target, behavior: reduceMotion ? "auto" : "smooth" });
     });
 
     viewEl.addEventListener("scroll", function (event) {
