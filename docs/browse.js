@@ -35,6 +35,23 @@ function browseCategory(deal) {
   return deal ? deal.category : "";
 }
 
+function browseCategories(deal) {
+  var keys = [];
+  var primary = browseCategory(deal);
+  if (primary) keys.push(primary);
+  var extra = deal && deal.also;
+  if (Array.isArray(extra)) {
+    extra.forEach(function (key) {
+      if (key && keys.indexOf(key) === -1) keys.push(key);
+    });
+  }
+  return keys;
+}
+
+function browseInCategory(deal, key) {
+  return browseCategories(deal).indexOf(key) !== -1;
+}
+
 function inPack(deal) {
   return !!(deal && (deal.github_pack === true || deal.category === "github-pack"));
 }
@@ -74,7 +91,7 @@ function filterDeals(deals, state) {
     if (wantUs && !browseFitsCountry(deal, "US")) return false;
     if (wantPack && !inPack(deal)) return false;
     if (words.length) {
-      var hay = [deal.brand, deal.title, deal.about, categoryLabel(browseCategory(deal))].join(" ").toLowerCase();
+      var hay = [deal.brand, deal.title, deal.about].concat(browseCategories(deal).map(categoryLabel)).join(" ").toLowerCase();
       if (!words.every(function (word) { return hay.indexOf(word) !== -1; })) return false;
     }
     return true;
@@ -127,7 +144,7 @@ function groupForShelves(deals) {
   featured.forEach(function (deal) { shown[deal.id] = true; });
   var shelves = [];
   BROWSE_CATEGORIES.forEach(function (cat) {
-    var inCat = pool.filter(function (deal) { return browseCategory(deal) === cat.key; });
+    var inCat = pool.filter(function (deal) { return browseInCategory(deal, cat.key); });
     var rest = sortDeals(inCat.filter(function (deal) { return !shown[deal.id]; }), "best").slice(0, 10);
     if (!rest.length) return;
     shelves.push({ key: cat.key, label: cat.label, line: cat.line, total: inCat.length, deals: rest });
@@ -275,10 +292,9 @@ function browseCardHtml(deal, options) {
         '<span class="browse-brand">' + browseEsc(deal.brand) + "</span>" +
         '<span class="browse-title">' + browseEsc(deal.title) + "</span>" +
         about +
-        '<div class="browse-foot">' + browsePillsHtml(deal) + "</div>" +
       "</div>" +
     "</a>" +
-    '<div class="browse-card-bar">' + browseGoBtn(deal, "browse-go") + "</div>" +
+    '<div class="browse-foot">' + browsePillsHtml(deal) + browseGoBtn(deal, "browse-go") + "</div>" +
   "</article>";
 }
 
@@ -312,10 +328,9 @@ function browseFeatHtml(deal) {
         '<span class="browse-feat-k">Featured · ' + browseEsc(deal.brand) + "</span>" +
         '<span class="browse-feat-t">' + browseEsc(shortTitle) + "</span>" +
         '<span class="browse-feat-a">' + browseEsc(deal.about || "") + "</span>" +
-        '<div class="browse-foot">' + browsePillsHtml(deal) + "</div>" +
       "</div>" +
     "</a>" +
-    '<div class="browse-card-bar browse-card-bar-feat">' + browseGoBtn(deal, "browse-go browse-go-feat") + "</div>" +
+    '<div class="browse-foot">' + browsePillsHtml(deal) + browseGoBtn(deal, "browse-go browse-go-feat") + "</div>" +
   "</article>";
 }
 
@@ -324,6 +339,8 @@ if (typeof module !== "undefined") {
     BROWSE_CATEGORIES: BROWSE_CATEGORIES,
     BROWSE_FILTERS: BROWSE_FILTERS,
     browseCategory: browseCategory,
+    browseCategories: browseCategories,
+    browseInCategory: browseInCategory,
     inPack: inPack,
     filterDeals: filterDeals,
     sortDeals: sortDeals,
@@ -436,7 +453,7 @@ if (typeof document !== "undefined") {
     function renderGridView(list, catInfo) {
       var head = "";
       if (catInfo) {
-        var allInCat = ALL.filter(function (deal) { return browseCategory(deal) === catInfo.key; });
+        var allInCat = ALL.filter(function (deal) { return browseInCategory(deal, catInfo.key); });
         var freeCount = allInCat.filter(function (deal) { return deal.price_type === "free"; }).length;
         var bothCount = allInCat.filter(function (deal) {
           return browseFitsCountry(deal, "CA") && browseFitsCountry(deal, "US");
@@ -456,7 +473,7 @@ if (typeof document !== "undefined") {
       var pool = filterDeals(ALL, state);
       var chips = [{ key: "all", label: "All" }].concat(BROWSE_CATEGORIES);
       catsEl.innerHTML = chips.map(function (cat) {
-        var n = cat.key === "all" ? pool.length : pool.filter(function (deal) { return browseCategory(deal) === cat.key; }).length;
+        var n = cat.key === "all" ? pool.length : pool.filter(function (deal) { return browseInCategory(deal, cat.key); }).length;
         var zero = !n && state.cat !== cat.key ? " zero" : "";
         return '<button type="button" class="browse-cat' + zero + '" data-cat="' + cat.key + '" aria-pressed="' + (state.cat === cat.key) + '">' +
           browseSvg(cat.key) + "<span>" + browseEsc(cat.label) + '</span><span class="browse-n">' + n + "</span></button>";
@@ -483,7 +500,7 @@ if (typeof document !== "undefined") {
       }
 
       var catInfo = BROWSE_CATEGORIES.filter(function (cat) { return cat.key === state.cat; })[0];
-      var list = catInfo ? pool.filter(function (deal) { return browseCategory(deal) === catInfo.key; }) : pool;
+      var list = catInfo ? pool.filter(function (deal) { return browseInCategory(deal, catInfo.key); }) : pool;
       var where = catInfo ? " in " + catInfo.label : "";
       var countText = list.length + (list.length === 1 ? " deal" : " deals") + where;
       if (state.q) countText += ' matching "' + state.q + '"';

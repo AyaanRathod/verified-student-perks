@@ -10,8 +10,10 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import html as html_lib
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -34,6 +36,8 @@ MANUAL_RECHECK_DAYS = 30
 RETRY_PAUSE_SECONDS = 3
 BOT_WALL_STATUSES = {401, 403, 429, 503}
 EMPTY_REPORT = {"broken": [], "changed": [], "manual": [], "manual_overdue": []}
+TAG_RE = re.compile(r"<[^>]+>")
+WS_RE = re.compile(r"\s+")
 
 
 def _deal_id(deal: dict) -> str:
@@ -58,7 +62,30 @@ def _verified_on(deal: dict) -> dt.date | None:
     return None
 
 
+def page_text(body: str) -> str:
+    text = html_lib.unescape(body or "")
+    text = TAG_RE.sub(" ", text)
+    return WS_RE.sub(" ", text)
+
+
+def looks_unreadable(body: str) -> bool:
+    text = page_text(body).strip()
+    if len(text) < 400:
+        return True
+    scripts = (body or "").lower().count("<script")
+    return scripts >= 8 and len(text) < 2500
+
+
+def watch_url_for(deal: dict) -> str:
+    watch_url = str(deal.get("watch_url") or "").strip()
+    if watch_url.startswith("https://") or watch_url.startswith("http://"):
+        return watch_url
+    return str(deal.get("official_url") or "")
+
+
 def is_bot_wall(status_code: int | None, body: str, headers: dict | None) -> bool:
+    if status_code == 429:
+        return True
     if status_code not in BOT_WALL_STATUSES:
         return False
     lowered = _header_map(headers)
@@ -142,7 +169,9 @@ def classify(
     if status_code is None or status_code >= 400:
         return "broken", f"{_deal_id(deal)}: HTTP {status_code}"
     watch = deal.get("watch_text")
-    if isinstance(watch, str) and watch.strip() and watch.lower() not in (body or "").lower():
+    if isinstance(watch, str) and watch.strip() and watch.lower() not in page_text(body).lower():
+        if looks_unreadable(body):
+            return _manual_result(deal, "page text not readable by the bot", today)
         return "changed", f"{_deal_id(deal)}: watch_text not found: {watch}"
     return None
 
@@ -183,7 +212,20 @@ def check_deals(
             time.sleep(pause_seconds)
         try:
             status_code, body, headers = _fetch_with_retry(fetch, deal["official_url"])
-            result = classify(deal, status_code, body, headers, today=today)
+            watch_body = body
+            watch_url = watch_url_for(deal)
+            if (
+                watch_url
+                and watch_url != deal.get("official_url")
+                and status_code is not None
+                and status_code < 400
+                and not is_bot_wall(status_code, body, headers)
+            ):
+                try:
+                    _watch_status, watch_body, _watch_headers = _fetch_with_retry(fetch, watch_url)
+                except Exception:
+                    watch_body = body
+            result = classify(deal, status_code, watch_body, headers, today=today)
         except Exception as exc:  # network and unexpected parse errors become a flag
             result = classify(deal, None, "", {}, error=exc, today=today)
         if result:
@@ -233,7 +275,7 @@ def write_report(path: Path, grouped: dict[str, list[str]], checked: int) -> str
     overdue = list(grouped.get("manual_overdue", []))
     need = len(broken) + len(changed) + len(overdue)
     fingerprint = fingerprint_for(grouped)
-    lines = [f"Nightly check looked at {checked} deal page(s). {need} need a look."]
+    lines = [f"Weekly check looked at {checked} deal page(s). {need} need a look."]
     lines.extend(_section("Broken links", broken))
     lines.extend(_section("Page text changed", changed))
     lines.extend(

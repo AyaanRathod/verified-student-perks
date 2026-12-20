@@ -14,6 +14,8 @@
 #   featured: true or false. At most 5 deals in this file may be featured.
 #   featured_rank: a positive whole number, only when featured is true
 #   about: one sentence on what the product is. Shown on each card.
+#   also: extra browse categories, e.g. [ai] when a design tool also belongs in AI
+#   watch_url: page to search for watch_text when that phrase is not on official_url
 
 - id: github-student-pack
   brand: GitHub
@@ -67,8 +69,8 @@
   official_url: https://gemini.google/students/
   affiliate_url: null
   source_note: 'sourced: https://gemini.google/students/ ("The free Google AI Pro student offer is available to eligible U.S. college students ages 18+... Redeem until December 31, 2026."). Canada remains excluded on https://support.google.com/googleone/answer/17422238.'
-  last_verified: 2026-11-17
-  watch_text: eligible U.S. college students
+  last_verified: 2026-12-19
+  watch_text: Redeem until December 31, 2026
   status: active
   logo: google-g.svg
   banner_color: '#FFFFFF'
@@ -118,9 +120,10 @@
   - Credits granted; expire 12 months after grant
   official_url: https://chatgpt.com/codex/students/
   affiliate_url: null
-  source_note: 'sourced: https://chatgpt.com/codex/students/'
+  source_note: 'sourced: https://chatgpt.com/codex/students/ ("$100 in credits to use in Codex", "Credits can be used in Codex and expire 12 months after the grant date"). This is Codex credits, not a free ChatGPT Plus month. Rechecked 2026-12-19.'
   ca_school_email_source: https://chatgpt.com/codex/students/
-  last_verified: 2026-10-19
+  last_verified: 2026-12-19
+  watch_text: expire 12 months after the grant date
   status: active
   logo: openai.svg
   logo_color: '#FFFFFF'
@@ -179,8 +182,9 @@
 - id: figma-education
   brand: Figma
   title: Figma Education Professional + FigJam + Dev Mode
-  about: "A design app for drawing website and app interfaces."
+  about: "A design app with AI tools such as Figma Make for interfaces and prototypes."
   category: design
+  also: [ai]
   featured: true
   featured_rank: 5
   price_type: free
@@ -195,9 +199,11 @@
   - Reapply when it ends
   official_url: https://www.figma.com/education/apply
   affiliate_url: null
-  source_note: 'sourced: https://www.figma.com/education/apply'
+  source_note: 'sourced: https://www.figma.com/education/apply and https://www.figma.com/education/ ("Eligible education users get full access to Figma''s AI toolkit, including Figma Make"). Rechecked 2026-12-19.'
   ca_school_email_source: https://www.figma.com/education/apply
-  last_verified: 2026-10-19
+  last_verified: 2026-12-19
+  watch_url: https://www.figma.com/education/
+  watch_text: Figma Make
   status: active
   logo: figma.svg
   banner_color: '#F24E1E'
@@ -345,10 +351,11 @@
   - Reapply every 11 months while enrolled
   official_url: https://www.framer.com/education/students/
   affiliate_url: null
-  source_note: 'sourced: https://www.framer.com/education/students/. Canada eligibility confirmed by maintainer (Ayaan) on 2026-10-22; official page does not exclude Canada.'
+  source_note: 'sourced: https://www.framer.com/education/students/ ("We''re making some changes to the Student Program. Applications will reopen soon."). Rechecked 2026-12-19. Hidden from the catalog until applications reopen.'
   ca_school_email_source: https://www.framer.com/education/students/
-  last_verified: 2026-10-22
-  status: active
+  last_verified: 2026-12-19
+  watch_text: Applications will reopen soon
+  status: needs-review
   logo: framer.svg
   banner_color: '#0055FF'
   logo_color: '#FFFFFF'
@@ -2464,7 +2471,8 @@
   affiliate_url: null
   source_note: 'sourced: https://miro.com/education-whiteboard/ ("Student", "Free", "2 years") and https://help.miro.com/hc/en-us/articles/360017730473-Education-plan (FAQ "Is Education plan available for educational institutions outside the US?", terms: "Must be a qualifying educational institution accredited in the country of residence by an authorized governmental agency"). Canada and the US both count because the rule is accreditation in your own country.'
   ca_school_email_source: https://help.miro.com/hc/en-us/articles/360017730473-Education-plan
-  last_verified: 2026-11-01
+  last_verified: 2026-12-19
+  watch_url: https://help.miro.com/hc/en-us/articles/360017730473-Education-plan
   watch_text: Must be a qualifying educational institution accredited in the country of residence
   status: active
   logo: miro.svg
@@ -2491,7 +2499,8 @@
   affiliate_url: null
   source_note: 'sourced: https://www.sketch.com/education/ ("Get Sketch for free as a student or educator", "get one year of access") and https://www.sketch.com/support/subscriptions/education/exclusions/. The application form at https://www.sketch.com/store/education/ lists Canada and United States of America in its country field (checked 2026-11-01).'
   ca_school_email_source: https://www.sketch.com/store/education/
-  last_verified: 2026-11-01
+  last_verified: 2026-12-19
+  watch_url: https://www.sketch.com/education/
   watch_text: Get Sketch for free as a student or educator
   status: active
   logo: sketch.svg
@@ -2518,7 +2527,8 @@
   affiliate_url: null
   source_note: 'sourced: https://www.axure.com/edu ("More than 130,000 Axure RP subscriptions have been provided to students and teachers around the world", "request a one-year Axure RP subscription each year you are enrolled in school"). The page and form do not name countries or limit them; the request form has no country field.'
   ca_school_email_source: https://www.axure.com/edu
-  last_verified: 2026-11-01
+  last_verified: 2026-12-19
+  watch_url: https://www.axure.com/edu
   watch_text: request a one-year Axure RP subscription each year you are enrolled in school
   status: active
   logo: axure.svg
@@ -2545,7 +2555,8 @@
   affiliate_url: null
   source_note: 'sourced: https://www.onshape.com/en/education/plans ("The Student Plan is free for students", "No, students and educators can register with any email address") and https://www.onshape.com/en/education/sign-up ("Millions of students and educators worldwide use Onshape"). No country limit is named on either page.'
   ca_school_email_source: https://www.onshape.com/en/education/sign-up
-  last_verified: 2026-11-01
+  last_verified: 2026-12-19
+  watch_url: https://www.onshape.com/en/education/plans
   watch_text: The Student Plan is free for students
   status: active
   logo: onshape.svg
@@ -2626,8 +2637,9 @@
   affiliate_url: null
   source_note: 'sourced: https://www.vectorworks.net/en-CA/education and https://www.vectorworks.net/en-US/education ("Students and educators in select global markets can download a free educational licence of Vectorworks Design Suite software"). Both the Canada and US pages show the offer and link to the student portal.'
   ca_school_email_source: https://www.vectorworks.net/en-CA/education
-  last_verified: 2026-11-01
-  watch_text: can download a free educational licence of Vectorworks Design Suite
+  last_verified: 2026-12-19
+  watch_url: https://www.vectorworks.net/en-CA/education
+  watch_text: free educational licence of Vectorworks Design Suite
   status: active
   logo: vectorworks.svg
   logo_color: '#FFFFFF'
@@ -2712,7 +2724,8 @@
   affiliate_url: null
   source_note: 'sourced: https://support.google.com/googleone/answer/17422238 ("Be a student at a higher education institution in a country or region where Google AI Plus is available (excluding Hong Kong, Macau, Tunisia, and the United States).") Canada is on the same page''s list of supported countries.'
   ca_school_email_source: https://support.google.com/googleone/answer/17422238
-  last_verified: 2026-10-27
+  last_verified: 2026-12-19
+  watch_url: https://support.google.com/googleone/answer/17422238
   watch_text: excluding Hong Kong, Macau, Tunisia, and the United States
   status: active
   logo: google-g.svg
@@ -2764,7 +2777,8 @@
   affiliate_url: null
   source_note: 'sourced: https://gorails.com/github-students ("3 months of free access to GoRails for students enrolled in the GitHub Student Developer Pack")'
   ca_school_email_source: https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student
-  last_verified: 2026-10-27
+  last_verified: 2026-12-19
+  watch_url: https://gorails.com/github-students
   watch_text: 3 months of free access to GoRails
   status: active
   logo: gorails.svg
@@ -2927,8 +2941,8 @@
     first full year of Squarespace. Unlock your discount by verifying your student status with our partner
     Student Beans.", links to connect.studentbeans.com/v4/hosted/squarespace/us) and https://connect.studentbeans.com/v4/hosted/squarespace/ca
     ("50% Student Discount Annual Plans"). Rechecked 2026-11-12: offer text still on the page.'
-  last_verified: 2026-11-12
-  watch_text: We're offering students 50% off
+  last_verified: 2026-12-19
+  watch_text: offering students 50%
   status: active
   logo: squarespace.svg
   banner_color: '#000000'

@@ -43,7 +43,7 @@ def deal(**overrides):
 class ValidateDealsTest(unittest.TestCase):
     def test_published_file(self):
         deals = validate_deals.load_yaml(ROOT / "data" / "deals.yaml")
-        self.assertEqual(validate_deals.validate_deals(deals, today=dt.date(2026, 11, 17)), [])
+        self.assertEqual(validate_deals.validate_deals(deals, today=dt.date(2026, 12, 19)), [])
 
     def test_github_pack_true_passes(self):
         # The flag is optional, and a real boolean true is valid.
@@ -248,11 +248,25 @@ class CheckLinksTest(unittest.TestCase):
         kind, message = check_links.classify(
             {"id": "sample-deal", "watch_text": "Student pack"},
             200,
-            "<html>nothing here</html>",
+            "<html><body>" + ("Visible page copy. " * 40) + "nothing here</body></html>",
             {},
         )
         self.assertEqual(kind, "changed")
         self.assertIn("watch_text not found: Student pack", message)
+
+    def test_watch_text_matches_across_html_tags(self):
+        result = check_links.classify(
+            {"id": "sample-deal", "watch_text": "students 50%"},
+            200,
+            "<p>We're offering students 50%<sup>*</sup> off your first year</p>",
+            {},
+        )
+        self.assertIsNone(result)
+
+    def test_http_429_is_manual(self):
+        kind, message = check_links.classify({"id": "sample-deal"}, 429, "", {})
+        self.assertEqual(kind, "manual")
+        self.assertIn("HTTP 429", message)
 
     def test_match_is_clean(self):
         result = check_links.classify(
@@ -311,7 +325,7 @@ class CheckLinksTest(unittest.TestCase):
             again = path.read_text(encoding="utf-8")
         self.assertLess(text.index("## Broken links"), text.index("## Page text changed"))
         self.assertLess(text.index("## Page text changed"), text.index("## Check these by hand"))
-        self.assertIn("Nightly check looked at 4 deal page(s). 3 need a look.", text)
+        self.assertIn("Weekly check looked at 4 deal page(s). 3 need a look.", text)
         self.assertIn("These sites block automated checks.", text)
         self.assertLess(text.index("o-deal:"), text.index("m-deal:"))
         self.assertIn("<!-- fingerprint:", text)
@@ -345,6 +359,18 @@ class CheckSourcesTest(unittest.TestCase):
             ["https://brand.example/old", "https://brand.example/new"],
         )
         self.assertEqual(added, ["https://brand.example/new"])
+
+    def test_official_watch_skips_store_nav_noise(self):
+        added = check_sources.compare_source(
+            {"links": ["https://www.samsung.com/ca/offer/student-epp/"]},
+            [
+                "https://www.samsung.com/ca/offer/student-epp/",
+                "https://www.samsung.com/ca/smartphones/galaxy-s26/",
+                "https://www.samsung.com/ca/offer/student-new-deal/",
+            ],
+            "official",
+        )
+        self.assertEqual(added, ["https://www.samsung.com/ca/offer/student-new-deal/"])
 
     def test_run_writes_a_first_watch_report(self):
         updated, report, noteworthy = check_sources.run(

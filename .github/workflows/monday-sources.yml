@@ -45,7 +45,7 @@ jobs:
             });
             const found = existing.data.find((issue) => issue.title === title);
             if (found) {
-              await github.rest.issues.createComment({ owner, repo, issue_number: found.number, body });
+              await github.rest.issues.update({ owner, repo, issue_number: found.number, body });
             } else {
               await github.rest.issues.create({ owner, repo, title, body, labels: [label] });
             }

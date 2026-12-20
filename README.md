@@ -164,6 +164,7 @@ Deals live in `data/deals.yaml`. See [`data/deals.example.yaml`](data/deals.exam
 | `title` | yes | One-line benefit |
 | `about` | no | One sentence on what the product is. Shown on each card |
 | `category` | yes | `github-pack`, `ai`, `coding`, `cloud`, `design`, `notes`, `learning`, `shopping` |
+| `also` | no | Extra browse categories, e.g. `[ai]` when a design tool also belongs in AI |
 | `github_pack` | no | `true` when the perk is part of the GitHub Student Developer Pack |
 | `featured` | no | `true` or `false`. At most 5 deals in the file may be featured |
 | `featured_rank` | no | Positive whole number. Only when `featured` is `true` |
@@ -182,7 +183,8 @@ Deals live in `data/deals.yaml`. See [`data/deals.example.yaml`](data/deals.exam
 | `affiliate_url` | no | Paid link, shown with a "Paid link" label |
 | `source_note` | yes | Where the eligibility info came from |
 | `last_verified` | yes | Date checked, `YYYY-MM-DD`. When a site blocks the bot and this date is more than 30 days old, the night check marks it due for a hand check |
-| `watch_text` | no | Phrase that must stay on the official page. If the page loads and the phrase is missing, the night check reports a text change |
+| `watch_text` | no | Phrase that must stay on the watched page. If the page loads and the phrase is missing, the weekly check reports a text change |
+| `watch_url` | no | Page to search for `watch_text` when that phrase is not on `official_url` |
 | `status` | yes | `active`, `needs-review`, `expired` |
 | `logo` | no | File name in `docs/logos/`, or null |
 | `banner_color` | yes for active | Banner background, `#RRGGBB` |
@@ -194,7 +196,7 @@ Deals live in `data/deals.yaml`. See [`data/deals.example.yaml`](data/deals.exam
 
 ## ✅ What shipped
 
-- [x] Deal file, validation, nightly link check, Monday source watch, Grok candidate inbox
+- [x] Deal file, validation, weekly link check, Monday source watch, Grok candidate inbox
 - [x] 103 hand-checked deals
 - [x] Email check, filters, deal pages, and the live GitHub Pages site
 - [x] Browse by category with shelves, search, filters and shareable URLs

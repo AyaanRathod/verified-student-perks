@@ -1,8 +1,8 @@
-name: Nightly link check
+name: Weekly link check
 
 on:
   schedule:
-    - cron: "0 8 * * *"
+    - cron: "0 8 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -47,17 +47,11 @@ jobs:
               owner, repo, state: 'open', labels: label, per_page: 30,
             });
             const found = existing.data.find((issue) => issue.title === title);
-            function oldFingerprint(issue) {
-              const match = String(issue.body || '').match(/<!-- fingerprint: ([0-9a-f]+) -->/);
-              return match ? match[1] : '';
-            }
             if (failed > 0 && !found) {
               await github.rest.issues.create({ owner, repo, title, body, labels: [label] });
             } else if (failed > 0 && found) {
+              // Update the same issue in place. Do not comment every run.
               await github.rest.issues.update({ owner, repo, issue_number: found.number, body });
-              if (oldFingerprint(found) !== fingerprint) {
-                await github.rest.issues.createComment({ owner, repo, issue_number: found.number, body });
-              }
             } else if (failed === 0 && found) {
               await github.rest.issues.createComment({
                 owner, repo, issue_number: found.number,

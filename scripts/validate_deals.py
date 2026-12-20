@@ -136,6 +136,13 @@ def _deal_errors(deal: dict, label: str, seen: set[str], today: dt.date) -> list
 
     if deal.get("category") not in CATEGORIES:
         err(f"category must be one of {sorted(CATEGORIES)}")
+
+    extra = deal.get("also")
+    if extra is not None:
+        if not isinstance(extra, list) or not extra or not all(item in CATEGORIES and item != "github-pack" for item in extra):
+            err("also must be a list of browse categories")
+        elif deal.get("category") in extra:
+            err("also cannot repeat the main category")
     if deal.get("price_type") not in PRICE_TYPES:
         err("price_type must be free or discount")
     if deal.get("verification") not in VERIFICATIONS:
@@ -228,6 +235,10 @@ def _deal_errors(deal: dict, label: str, seen: set[str], today: dt.date) -> list
     watch = deal.get("watch_text")
     if watch is not None and (not isinstance(watch, str) or not watch.strip()):
         err("watch_text must be a phrase or omitted")
+
+    watch_url = deal.get("watch_url")
+    if watch_url is not None and (not isinstance(watch_url, str) or not is_https(watch_url)):
+        err("watch_url must be an https URL")
 
     if status == "active":
         banner = deal.get("banner_color")

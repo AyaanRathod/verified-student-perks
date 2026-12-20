@@ -59,6 +59,55 @@ SKIP_EXTENSIONS = {
     ".ico",
     ".pdf",
 }
+NOISE_BITS = (
+    "/smartphones/",
+    "/tablets/",
+    "/watches/",
+    "/tvs/",
+    "/audio-sound/",
+    "/projectors/",
+    "/home-appliances/",
+    "/blackfriday",
+    "/compare/",
+    "age-verification",
+    "/birthday",
+    "payments.google.com",
+    "nav_cs_",
+    "nav_swm_",
+    "/cart",
+    "/account",
+    "/login",
+    "/signin",
+)
+LEAD_BITS = (
+    "student",
+    "education",
+    "edu",
+    "offer",
+    "perk",
+    "deal",
+    "github",
+    "pack",
+    "young-adult",
+    "campus",
+    "discount",
+    "college",
+    "university",
+)
+
+
+def looks_like_noise(url: str) -> bool:
+    lowered = url.lower()
+    return any(bit in lowered for bit in NOISE_BITS)
+
+
+def looks_like_lead(url: str, kind: str | None) -> bool:
+    if looks_like_noise(url):
+        return False
+    if kind != "official":
+        return True
+    lowered = url.lower()
+    return any(bit in lowered for bit in LEAD_BITS)
 
 
 class LinkParser(HTMLParser):
@@ -99,12 +148,12 @@ def extract_links(html: str, base_url: str, limit: int = 500) -> list[str]:
     return found
 
 
-def compare_source(previous: dict | None, links: list[str]) -> list[str]:
+def compare_source(previous: dict | None, links: list[str], kind: str | None = None) -> list[str]:
     """Return human lines. An empty previous snapshot means this is the first watch."""
     if not previous:
         return []
     old = set(previous.get("links") or [])
-    added = [link for link in links if link not in old]
+    added = [link for link in links if link not in old and looks_like_lead(link, kind)]
     return added
 
 
@@ -167,7 +216,7 @@ def run(sources: list[dict], snapshot: dict, fetch_page, pause_seconds: float = 
         except Exception as exc:
             failed.append(f"{name}: {exc}")
             continue
-        new_links = compare_source(previous, links)
+        new_links = compare_source(previous, links, source.get("kind"))
         if previous is None:
             started.append(f"{name} ({len(links)} links)")
         elif new_links:

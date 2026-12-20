@@ -17,6 +17,7 @@ const browse = require(path.join(root, "docs", "browse.js"));
 const {
   BROWSE_CATEGORIES,
   browseCategory,
+  browseInCategory,
   inPack,
   filterDeals,
   sortDeals,
@@ -36,6 +37,10 @@ test("every active deal maps to one browse category", () => {
   const packCats = active.filter((deal) => deal.category === "github-pack");
   assert.equal(packCats.length, 2);
   for (const deal of packCats) assert.equal(browseCategory(deal), "coding");
+  const figma = active.find((deal) => deal.id === "figma-education");
+  assert.ok(figma);
+  assert.equal(browseInCategory(figma, "design"), true);
+  assert.equal(browseInCategory(figma, "ai"), true);
 });
 
 test("category counts add up once per active deal", () => {
@@ -47,6 +52,7 @@ test("category counts add up once per active deal", () => {
   const sum = Object.values(counts).reduce((a, b) => a + b, 0);
   assert.equal(sum, active.length);
   for (const cat of BROWSE_CATEGORIES) assert.ok(counts[cat.key] > 0, cat.key);
+  assert.ok(active.filter((deal) => browseInCategory(deal, "ai")).length >= counts.ai);
 });
 
 test("filterDeals pack/free/discount/us", () => {
@@ -86,16 +92,17 @@ test("sortDeals az and longest", () => {
 
 test("groupForShelves never repeats ids", () => {
   const grouped = groupForShelves(active);
-  const seen = new Set();
+  const featuredIds = new Set();
   for (const deal of grouped.featured) {
-    assert.equal(seen.has(deal.id), false);
-    seen.add(deal.id);
+    assert.equal(featuredIds.has(deal.id), false);
+    featuredIds.add(deal.id);
   }
   for (const shelf of grouped.shelves) {
+    const shelfIds = new Set();
     for (const deal of shelf.deals) {
-      assert.equal(seen.has(deal.id), false, deal.id);
-      seen.add(deal.id);
-      assert.equal(grouped.featured.some((item) => item.id === deal.id), false);
+      assert.equal(shelfIds.has(deal.id), false, deal.id);
+      shelfIds.add(deal.id);
+      assert.equal(featuredIds.has(deal.id), false);
     }
   }
 });
